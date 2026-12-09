@@ -33,7 +33,8 @@ test('all twenty-three technologies have marks, with normalized lookup and text 
 
 test('Experience is readable, keeps its facts and MR logo, and exposes no detail destinations or associations',()=>{
   const draft=createSeedDraft(),before=structuredClone(draft),content=toContent(draft);
-  assert.equal(getRoutes(content).length,7);
+  for(const path of ['/','/projects/','/experience/','/credentials/','/links/','/search/'])assert.ok(getRoutes(content).some(route=>route.path===path),path);
+  assert.equal(getRoutes(content).length,9+content.deployed.length,'seven reading pages plus links, search, and one page per project');
   assert.deepEqual(draft,before);assert.equal(draft.relationships.length,2);
   assert.equal(content.experiences.find(item=>item.id==='freelance').logo,'/assets/favicon.svg');
   for(const route of ['/','/experience/']){

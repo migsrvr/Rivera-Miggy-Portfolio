@@ -28,13 +28,13 @@ export class Publisher {
   activeRoot(){return this.currentRoot;}
   activeId(){return this.currentId;}
   async waitForIdle(){await this.job;}
-  async render(repo,snapshot,outputDir,basePath,allowPrivate){this.validate(snapshot);const {draft,assetFiles}=await resolveAssets(snapshot,repo,allowPrivate);const content=this.convert(draft);await this.build({content,outputDir,basePath,assetFiles});}
+  async render(repo,snapshot,outputDir,basePath,allowPrivate,now=new Date()){this.validate(snapshot);const {draft,assetFiles}=await resolveAssets(snapshot,repo,allowPrivate);const content=this.convert(draft);await this.build({content,outputDir,basePath,assetFiles,now});}
   async preview(repo){const snapshot=await withGithubActivity(await repo.getDraft()),id=randomUUID(),folder=path.join(this.previewRoot,id);await this.render(repo,snapshot,folder,`/admin/preview/${id}/`,true);this.previews.set(id,folder);return{url:`/admin/preview/${id}/`};}
   previewFolder(id){return this.previews.get(id);}
   async publish(repo){
     if(this.busy)throw new AppError(409,'A publish is already running. Wait for it to finish.');this.busy=true;
     try{const snapshot=await withGithubActivity(await repo.getDraft());this.validate(snapshot);const release=await repo.createRelease(snapshot);if(!uuid.test(release.id))throw Error('Invalid release ID.');
-      this.job=(async()=>{try{await this.render(repo,snapshot,path.join(this.releaseRoot,release.id),'/',false);await repo.updateRelease(release.id,{state:'ready',error:null});await this.switchTo(release.id);await repo.updateRelease(release.id,{published_at:new Date().toISOString()}).catch(error=>this.onError?.(error));}catch(error){this.lastError=error;this.onError?.(error);await repo.updateRelease(release.id,{state:'failed',error:error.statusCode?error.message:'Publication failed. Check the server log and try again.'}).catch(()=>{});}finally{this.busy=false;}})();
+      this.job=(async()=>{try{await this.render(repo,snapshot,path.join(this.releaseRoot,release.id),'/',false,release.created_at||new Date());await repo.updateRelease(release.id,{state:'ready',error:null});await this.switchTo(release.id);await repo.updateRelease(release.id,{published_at:new Date().toISOString()}).catch(error=>this.onError?.(error));}catch(error){this.lastError=error;this.onError?.(error);await repo.updateRelease(release.id,{state:'failed',error:error.statusCode?error.message:'Publication failed. Check the server log and try again.'}).catch(()=>{});}finally{this.busy=false;}})();
       return release;
     }catch(error){this.busy=false;throw error;}
   }

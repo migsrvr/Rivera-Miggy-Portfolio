@@ -14,6 +14,9 @@ import {Publisher} from './publisher.mjs';
 import {createRepository} from './repository.mjs';
 import {inspectUpload} from './uploads.mjs';
 import {AppError} from './errors.mjs';
+import {createGuideHandler} from './guide-http.mjs';
+import {createGithubActivityHandler} from './github-http.mjs';
+import {githubUsername} from '../src/activity.mjs';
 import {COLLECTIONS,validateEntry,validateDraft} from '../src/model.mjs';
 
 const id=z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80);
@@ -58,6 +61,24 @@ export async function createApp({config=loadConfig(),database,auth,publisher=new
     reply.code(status).send({error:{message:status===429?'Too many attempts. Wait a minute and try again.':error.message,fields:error.fields}});
   });
   app.get('/api/health',async()=>({ok:true,adminConfigured:config.configured}));
+  const publishedData=async()=>{
+    const html=await readFile(path.join(publisher.activeRoot(),'index.html'),'utf8');
+    return JSON.parse(html.match(/<script id="assistant-data"[^>]*>([\s\S]*?)<\/script>/)?.[1]||'{}');
+  };
+  const guide=createGuideHandler(publishedData,{apiKey:config.groqApiKey,model:config.groqModel});
+  // Mirrors the Vercel function: the identity comes from the active release, never the request.
+  const activityHandlers=new Map();
+  app.get('/api/github-activity/',async(request,reply)=>{
+    const username=githubUsername((await publishedData().catch(()=>({}))).profile?.github);
+    if(!username)return reply.code(404).header('Cache-Control','no-store').send({error:{message:'No GitHub profile is published.'}});
+    if(!activityHandlers.has(username))activityHandlers.set(username,createGithubActivityHandler(username));
+    const response={statusCode:200,setHeader:(key,value)=>reply.header(key,value),end(value){reply.code(this.statusCode).send(value===undefined?'':JSON.parse(value));}};
+    await activityHandlers.get(username)({method:request.method,headers:request.headers},response);return reply;
+  });
+  app.post('/api/guide/',{bodyLimit:12000,config:{rateLimit:{max:10,timeWindow:'1 minute'}}},async(request,reply)=>{
+    const response={statusCode:200,setHeader:(key,value)=>reply.header(key,value),end(value){reply.code(this.statusCode).send(JSON.parse(value));}};
+    await guide({method:request.method,headers:request.headers,body:request.body,socket:request.raw.socket},response);return reply;
+  });
   app.post('/api/admin/login',{config:{rateLimit:{max:8,timeWindow:'1 minute'}}},async(request,reply)=>{
     const body=z.object({email:z.string().email().max(320),password:z.string().min(1).max(1024)}).parse(request.body);return auth.login(body.email,body.password,reply);
   });

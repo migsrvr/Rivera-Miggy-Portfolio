@@ -19,8 +19,8 @@ test('external links accept HTTP(S) only and reject fake or empty targets',()=>{
 test('video demo helpers no longer exist',()=>{
   assert.deepEqual(Object.keys(media),['safeExternalUrl']);
 });
-test('all seven routes have one h1, real navigation, correct current state, and no unfinished page',()=>{
-  assert.deepEqual(routes.map(r=>r.path),['/','/projects/','/experience/','/credentials/','/hackathons/','/leadership/','/organizations/']);
+test('every route has one h1, real navigation, correct current state, and no unfinished page',()=>{
+  assert.deepEqual(routes.map(r=>r.path),['/','/projects/','/experience/','/credentials/','/hackathons/','/leadership/','/organizations/','/links/','/search/',...deployed.map(p=>'/projects/'+p.id+'/')]);
   for(const route of routes){const html=renderPage(route.path);assert.equal((html.match(/<h1[\s>]/g)||[]).length,1);assert.match(html,/<html lang="en"/);assert.match(html,/href="\/projects\/"/);assert.match(html,/href="\/experience\/"/);assert.match(html,/href="\/credentials\/"/);assert.doesNotMatch(html,/href="#"|javascript:|href="\/practice\//);if(['/projects/','/experience/','/credentials/'].includes(route.path))assert.match(html,new RegExp('href="'+route.path+'"[^>]*aria-current="page"'));}
 });
 test('public canonical and share URLs use the custom domain while preview navigation stays local',()=>{

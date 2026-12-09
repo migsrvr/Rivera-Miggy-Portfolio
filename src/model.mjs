@@ -1,6 +1,8 @@
 import {z} from 'zod';
 import * as seed from './content.mjs';
 import {githubUsername} from './activity.mjs';
+import {getRoutes} from './routes.mjs';
+export {getRoutes};
 
 export const COLLECTIONS=['profile','projects','experiences','credentials','community','gallery'];
 const slug=z.string().min(1).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/,'Use lowercase letters, numbers, and single hyphens');
@@ -59,11 +61,4 @@ export function toContent(draft){
   content.routes=getRoutes(content);
   content.assistantContent={profile,projects,experiences,credentials,communityPages,basePath:content.basePath};
   return content;
-}
-export function getRoutes(content){
-  const name=content.profile?.name||'Portfolio';
-  return [{path:'/',title:name+' — '+(content.profile?.role||'Portfolio'),description:content.profile?.intro||'Selected work and experience.'},...[
-    ['/projects/','Projects','Live projects and code.'],['/experience/','Experience','Internships, independent work, and student leadership.'],['/credentials/','Credentials','Certifications, speaking, hackathons, and other recognition.'],
-    ...(content.communityPages||[]).map(p=>[p.path,p.title,p.intro]),
-  ].map(([path,title,description])=>({path,title:title+' — '+name,description}))];
 }
