@@ -1,20 +1,22 @@
-// Deploys the active published release as a static site to Vercel.
+// Deploys the active published release and server-only AI guide to Vercel.
 // Publish in the admin first; this ships exactly what visitors see on localhost.
 //   npm run deploy            production deploy
 //   npm run deploy -- --preview   preview deploy
-import {cp,mkdir,readdir,readFile,rm,stat,writeFile} from 'node:fs/promises';
+//   npm run deploy -- --skip-domain   production deploy for verification before promotion
+import {readFile,stat} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {pingIndexNow} from './indexnow.mjs';
+import {stageRelease} from './stage-vercel.mjs';
 
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url))),project='miggy-rivera';
-const site=path.join(root,'.local','vercel-site'),preview=process.argv.includes('--preview');
-// .jfif logos are JPEGs; Vercel would otherwise serve them as application/octet-stream.
-const config={cleanUrls:false,trailingSlash:true,headers:[{source:'/(.*)\\.jfif',headers:[{key:'Content-Type',value:'image/jpeg'}]},{source:'/(.*)\\.mjs',headers:[{key:'Content-Type',value:'text/javascript; charset=utf-8'}]}]};
+const site=path.join(root,'.local','vercel-site'),preview=process.argv.includes('--preview'),skipDomain=process.argv.includes('--skip-domain');
 
 function run(args){
   return new Promise((resolve,reject)=>{
     const child=spawn('npx',['vercel',...args],{cwd:site,stdio:'inherit',shell:process.platform==='win32'});
+    child.on('error',reject);
     child.on('exit',code=>code===0?resolve():reject(new Error(`vercel ${args[0]} exited with ${code}`)));
   });
 }
@@ -24,13 +26,16 @@ if(!/^[0-9a-f-]{36}$/i.test(id))throw new Error('No valid active release. Publis
 const release=path.join(root,'.local','releases',id);
 await stat(path.join(release,'index.html'));
 
-// Refresh the staging folder but keep its .vercel project link.
-await mkdir(site,{recursive:true});
-for(const entry of await readdir(site))if(entry!=='.vercel')await rm(path.join(site,entry),{recursive:true,force:true});
-await cp(release,site,{recursive:true});
-await writeFile(path.join(site,'vercel.json'),JSON.stringify(config,null,2)+'\n');
+await stageRelease(release,site);
 console.log(`Staged release ${id} in ${site}`);
+if(process.argv.includes('--stage-only'))process.exit(0);
 
 try{await stat(path.join(site,'.vercel','project.json'));}
 catch{await run(['link','--yes','--project',project]);}
-await run(['deploy','--yes',...(preview?[]:['--prod'])]);
+await run(['deploy','--yes',...(preview?[]:['--prod']),...(skipDomain?['--skip-domain']:[]),'--meta',`portfolioReleaseId=${id}`]);
+
+// IndexNow tells Bing, Yandex, Seznam, and Naver that the release changed.
+// It is deliberately best-effort: a crawler ping must never fail a deploy.
+const ping=await pingIndexNow(release,{preview,skipDomain});
+if(ping.skipped&&!preview)console.log(`IndexNow: skipped (${ping.skipped}).`);
+if(skipDomain&&!preview)console.log(`After promotion: node scripts/indexnow.mjs --release ${id}`);

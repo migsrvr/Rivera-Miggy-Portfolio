@@ -48,7 +48,7 @@ test('project layers expose three real title tabs with no decorative fake sheets
 test('portfolio guide returns sourced routes and a truthful fallback',async()=>{
   const {answerQuestion}=await import('../src/assistant.mjs');
   const {assistantContent}=await import('../src/content.mjs');
-  for(const [question,path] of [['show projects','/projects/'],['where is Miggy working?','/experience/'],['AWS Website','/projects/#aws-website'],['certifications','/credentials/'],['hackathons','/hackathons/']]){
+  for(const [question,path] of [['show projects','/projects/'],['where is Miggy working?','/experience/'],['AWS Website','/projects/aws-website/'],['certifications','/credentials/'],['hackathons','/hackathons/']]){
     const answer=answerQuestion(question,assistantContent);
     assert.ok(answer.text.length>10);
     assert.ok(answer.links.some(l=>l.href===path),question);

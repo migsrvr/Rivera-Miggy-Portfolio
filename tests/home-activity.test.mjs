@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import {createSeedDraft,toContent,validateEntry} from '../src/model.mjs';
 import {renderPage} from '../src/render.mjs';
 
-test('Home ends with stack and activity while contact and colophon live in navigation',()=>{
+test('Home ends with stack and activity while navigation keeps concise contact details',()=>{
   const html=renderPage('/');
   const main=html.match(/<main id="main">([\s\S]*?)<\/main>/)[1];
   assert.match(main,/id="tech-stack-title"/);assert.match(main,/id="github-activity-title"/);
   assert.doesNotMatch(html,/<footer/);
   const sidebar=html.match(/<aside class="site-sidebar">([\s\S]*?)<\/aside>/)[1];
-  assert.match(sidebar,/Let’s build something useful/);assert.match(sidebar,/rivera.dev.miggy@gmail.com/);assert.match(sidebar,/Miggy G. Rivera/);
+  assert.match(sidebar,/Let’s build something useful/);assert.match(sidebar,/rivera.dev.miggy@gmail.com/);
+  assert.doesNotMatch(sidebar,/Search portfolio|LinkedIn|sidebar-colophon/);
   assert.match(renderPage('/experience/'),/<footer/);
 });
 
@@ -44,4 +45,20 @@ test('activity from a different identity is not displayed',()=>{
   const draft=createSeedDraft();draft.entries[0].data.github='https://github.com/new-user';
   draft.githubActivity={username:'old-user',fetchedAt:'2026-10-26T00:00:00.000Z',days:[{date:'2026-10-25',count:999,level:4}]};
   assert.doesNotMatch(renderPage('/',toContent(draft)),/999 contributions/);
+});
+
+test('calendar is wrapped in a hydration target carrying the baked identity and snapshot time',async()=>{
+  const draft=createSeedDraft();draft.entries[0].data.github='https://github.com/example-user';
+  draft.githubActivity={username:'example-user',fetchedAt:'2026-10-26T00:00:00.000Z',days:[{date:'2026-10-25',count:3,level:2},{date:'2026-10-26',count:1,level:1}]};
+  const html=renderPage('/',toContent(draft));
+  const target=html.match(/<div class="github-calendar" data-github-calendar data-username="example-user" data-fetched-at="2026-10-26T00:00:00.000Z">([\s\S]*?)<\/div><\/section>/);
+  assert.ok(target,'hydration target present');
+  const {calendarHtml,isActivity}=await import('../src/calendar.mjs');
+  assert.equal(target[1],calendarHtml(draft.githubActivity),'client and server share one renderer');
+  assert.ok(isActivity(draft.githubActivity));
+  for(const bad of [null,{},{...draft.githubActivity,days:[]},{...draft.githubActivity,days:[{date:'<x>',count:1,level:1}]},{...draft.githubActivity,days:[{date:'2026-10-25',count:1,level:9}]}])assert.equal(isActivity(bad),false);
+  delete draft.githubActivity;
+  assert.match(renderPage('/',toContent(draft)),/data-github-calendar data-username="example-user" data-fetched-at=""><p class="activity-empty">/);
+  draft.entries[0].data.github=null;
+  assert.doesNotMatch(renderPage('/',toContent(draft)),/data-github-calendar/);
 });

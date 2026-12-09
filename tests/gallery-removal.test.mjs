@@ -19,12 +19,13 @@ test('Gallery records remain valid admin data while public content retains the s
   assert.doesNotThrow(()=>validateDraft(draft));
   const content=toContent(draft);
   assert.deepEqual(draft,before);
-  assert.deepEqual(routes.map(r=>r.path),publicPaths);
-  assert.deepEqual(getRoutes(content).map(r=>r.path),publicPaths);
+  assert.deepEqual(routes.map(r=>r.path),getRoutes(content).map(r=>r.path));
+  assert.deepEqual(routes.slice(0,publicPaths.length).map(r=>r.path),publicPaths);
+  assert.deepEqual(routes.slice(publicPaths.length).map(r=>r.path),['/links/','/search/',...content.deployed.map(project=>'/projects/'+project.id+'/')]);
   assert.ok(!('gallery' in content));
   assert.ok(!('gallery' in content.counts));
   assert.ok(!('gallery' in content.assistantContent));
-  for(const route of publicPaths){
+  for(const route of routes.map(r=>r.path)){
     // Older callers may still pass Gallery fields; the renderer must not embed them.
     const html=renderPage(route,{...content,gallery:[gallery.data]});
     assert.doesNotMatch(html,/gallery|Private gallery title|Private gallery caption/i);

@@ -1,9 +1,10 @@
 // Edit this file to add project links, recordings, logos, and real credentials.
+import {getRoutes} from './routes.mjs';
 export const profile = {
   name: 'Miggy Rivera', fullName: 'Miggy G. Rivera', role: 'Software developer',
   intro: 'I’m an Information Technology student at Jose Rizal University. Building software products, backend systems & AI integrations',
   current: 'Currently interning at Top Realty Corporation and serving as The Vice President External at AWS Student Builder Group - JRU.',
-  email: 'rivera.dev.miggy@gmail.com', resume: '/assets/resume.pdf', github: 'https://github.com/migsrvr', linkedin: null,
+  email: 'rivera.dev.miggy@gmail.com', resume: '/assets/resume.pdf', github: 'https://github.com/migsrvr', linkedin: 'https://www.linkedin.com/in/miggy-rivera-b20047296/',
   photo: '/assets/stage-speaking.png', photoAlt: 'Miggy Rivera speaking into a microphone on stage at a general assembly.',
 };
 
@@ -117,10 +118,4 @@ export const gallery = [
 ];
 export const assistantContent={profile,projects:deployed};
 
-export const routes = [
-  {path:'/',title:'Miggy Rivera — Software developer',description:'Selected development work, experience, and credentials from Miggy Rivera.'},
-  {path:'/projects/',title:'Projects — Miggy Rivera',description:'Live projects and code.'},
-  {path:'/experience/',title:'Experience — Miggy Rivera',description:'Internships, independent work, and student leadership.'},
-  {path:'/credentials/',title:'Credentials — Miggy Rivera',description:'Certifications, speaking, hackathons, and other recognition.'},
-  ...communityPages.map(page=>({path:page.path,title:page.title+' — Miggy Rivera',description:page.intro})),
-];
+export const routes = getRoutes({profile,deployed,communityPages});
