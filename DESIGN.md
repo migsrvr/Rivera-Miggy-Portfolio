@@ -122,7 +122,7 @@ Layered sheets and outlined entries distinguish project browsing. Experience, co
 
 The owner admin extends this world through plain labeled forms, text buttons, and ruled reading lists. It uses the same palette and fonts, with restrained task-oriented spacing and explicit status text.
 
-This record describes the public folio and local `/admin/` workspace. Public authority is `src/styles.css`, `src/render.mjs`, and `src/client.mjs`; admin authority is `admin/index.html`, `admin/admin.mjs`, and `admin/admin.css`. The database draft is adapted by `src/model.mjs`; `src/content.mjs` is a seed fixture. Public pages and the guide consume a published snapshot; routes and counts follow visible content. The seed has seven public routes. Figma file `7rn1fyhZs4dJxqjHdJ1Xao`, page `14:233`, remains provenance: Home `14:261`/`14:263`, Projects source `27:483`/`27:484`, Experience `39:1679`/`39:1738`, Credentials `34:1443`/`34:1549`. The website labels Work as Projects. Home Practice & community links to Hackathons, Leadership, and Organizations; these pages reuse the reading shell. Publication is local; no hosted deployment is configured.
+This record describes the public folio and local `/admin/` workspace. Public authority is `src/styles.css`, `src/render.mjs`, and `src/client.mjs`; admin authority is `admin/index.html`, `admin/admin.mjs`, and `admin/admin.css`. The database draft is adapted by `src/model.mjs`; `src/content.mjs` is a seed fixture. Public pages and the guide consume a published snapshot; routes and counts follow visible content. `src/routes.mjs` is the only route list: the seed, model, renderer, and builder all read it, so the seed's eighteen routes include Links, Search, and one page per project on top of the seven reading pages. Figma file `7rn1fyhZs4dJxqjHdJ1Xao`, page `14:233`, remains provenance: Home `14:261`/`14:263`, Projects source `27:483`/`27:484`, Experience `39:1679`/`39:1738`, Credentials `34:1443`/`34:1549`. The website labels Work as Projects. Home Practice & community links to Hackathons, Leadership, and Organizations; these pages reuse the reading shell. Publication is local; no hosted deployment is configured.
 
 The owner workspace uses Neon PostgreSQL through server-only `pg` queries, one scrypt-authenticated owner, persisted hashed opaque sessions, and encrypted HttpOnly SameSite Strict cookies. Private originals stay in ignored `.local/originals/`; public visitors receive static content releases and referenced approved asset copies. The dedicated `portfolio` schema revokes PUBLIC access. The current backend contract is `docs/superpowers/specs/2026-10-26-neon-migration.md`; the earlier Supabase contract is historical. This backend replacement preserves the folio, admin interaction patterns, design tokens, component previews, profile tech stack, and release-captured GitHub activity. Publication remains local.
 
@@ -205,19 +205,21 @@ Project surfaces, preview regions, and logo placeholders are square-edged. Fine 
 
 ### Navigation and text actions
 
-The fixed desktop sidebar contains identity, Home, Projects, Experience, Credentials, the Practice & community routes, and Get in touch. Active routes use white underlined text. At widths up to (1024 px), a sticky MR/Menu bar opens a native modal navigation dialog. Menu and Close are plain text labels. Practice & community retains Hackathons, Leadership, and Organizations; Gallery is absent from both navigation layouts.
+The fixed desktop sidebar contains identity, Home, Projects, Experience, Credentials, the Practice & community routes, and Get in touch. Active routes use white underlined text. At widths up to (1024 px), a sticky top bar displays the monogram and owner name alongside a Menu button that opens a bottom-sheet navigation dialog, while a fixed 5-item bottom navigation dock (`.mobile-dock`) provides thumb-zone access to Home, Projects, Experience, Credentials, and the AI Portfolio guide. Menu and Close are plain text labels. Practice & community retains Hackathons, Leadership, and Organizations; Gallery is absent from both navigation layouts.
 
-Text links retain their (8 px) SVG gap and (44 px) minimum height. Keyboard focus uses a (1 px) white outline with (5 px) offset. Résumé opens the supplied local PDF; Email is a real mailto link. GitHub/LinkedIn remain omitted while their URLs are null.
+Text links retain their (8 px) SVG gap and (44 px) minimum height. At (600 px) and below, profile links, project actions, and verification links render as tactile bordered pill buttons. Keyboard focus uses a (1 px) white outline with (5 px) offset. Résumé opens the supplied local PDF; Email is a real mailto link. GitHub/LinkedIn remain omitted while their URLs are null.
 
 ### Selected project folio
 
 The seed defaults to AWS Website, followed by Rule VII and HYDRA. Up to three visible featured projects form real title-only tab buttons; the active title band connects to the detailed panel below. Rear titles remain legible and clickable. Selection reorders the bands, updates the visible panel, and uses roving focus with Arrow keys/Home/End. One or two selected sheets use smaller stack heights; zero sheets show a plain missing-content message. There is no automatic rotation or detached tab strip.
 
-Desktop title bands use a (64 px) minimum height, (14 px 24 px) padding, and staggered (0/52/104 px) vertical positions. The selected body uses Sheet Gray with (0 24 px 24 px) padding; compact padding is (0 16 px 20 px). Decorative pseudo-sheets are removed. Workflow diagrams stay explicitly conceptual; View project opens the matching Projects fragment when the live URL is missing.
+Desktop title bands use a (64 px) minimum height, (14 px 24 px) padding, and staggered (0/52/104 px) vertical positions. The selected body uses Sheet Gray with (0 24 px 24 px) padding. On mobile (`<= 600 px`), the staggered tabs transform via CSS into a 3-column horizontal segmented pill control above a rounded `.folio-sheet` card (`18 px 16 px` padding), and conceptual workflow diagrams stack vertically with a left accent rule. Decorative pseudo-sheets are removed. Workflow diagrams stay explicitly conceptual; View project opens the matching Projects fragment when the live URL is missing.
 
-### Deployed project tiles
+### Deployed project tiles and case-study pages
 
-Charcoal tiles have fine rules, (24 px) padding, and (12 px) content gaps. The desktop AWS lead uses (28 px) padding and fuller supplied role/contribution text. Unknown supporting project information remains pending. Missing live-site links show Website link coming soon; unavailable titles are plain text rather than fake anchors. There are no internal project detail pages.
+Charcoal tiles have fine rules, (24 px) padding, and (14 px) content gaps. Each tile links its title to the project's case-study page (`/projects/<slug>/`), pairs primary purpose text with a left-ruled contribution callout, renders tools as bordered monochrome pills (`.tile-tags`), and concludes with a single-row footer containing `Live site` on the left (or `Website link coming soon`) and an icon-only `36 × 36 px` GitHub repository button (`.repo-icon-link`) on the right.
+
+Individual project case-study pages (`/projects/<slug>/`) open with a breadcrumb back to `/projects/`, role badge, display heading, lead purpose, and immediate hero actions (`Open live site` and the GitHub icon button). Below the hero, pages present a framed engineering contribution callout, the conditional 3-stage system workflow diagram when supplied (`AWS Website`, `Rule VII`, `Hydra`), a visual tech-stack badge grid using self-hosted Simple Icons marks, and a two-column previous/next project pager.
 
 ### Experience and credential rows
 
@@ -245,9 +247,9 @@ Navigation and the Portfolio guide use native modal dialogs with Close/Escape/ba
 
 ### Portfolio guide
 
-Ask about my work opens a restrained local chat dialog with a Portfolio guide heading, conversation log, three suggested questions, labeled input, Send, and Close. The desktop panel is (420 px) wide; mobile uses the available width with (12 px) outer insets. Messages use plain text/rules rather than decorative bubbles. The composer highlights its border on focus, and Send is disabled for empty input.
+Ask about my work opens a Groq-powered Portfolio guide in a (440 px) desktop panel with a quiet monogram header, serif title, and icon close control. The chat retains the grayscale palette and self-hosted typefaces. The owner requested the UI refinement on 2026-11-03; the chat now uses subtle (12 px) panel corners and restrained visitor-message surfaces to distinguish speakers. A welcome state contains three outlined starter prompts; it disappears after the first question so the conversation has the available height. Assistant text stays unboxed, with compact source links. Mobile uses (8 px) outer insets, with a compact welcome layout on short screens. The footer remains available while messages scroll. A labeled, auto-growing textarea supports Enter to send, Shift+Enter for newlines and IME composition. Its focus border is a single outline around the composer; Send is a clear white arrow control and disabled for empty input. Pending feedback appears only during a request. Escape, focus restoration, retry and the Groq disclosure remain available.
 
-`src/assistant.mjs` matches questions against configured portfolio facts; it does not call an external AI model or any network service. Questions are trimmed to (500) characters. Visitor text is inserted with `textContent`; generated links are restricted to local paths/mailto. Unknown questions receive a limited-knowledge fallback. Conversations remain in the current tab without persistence or simulated typing. Project associations and missing credentials are described honestly as samples/pending content.
+`server/guide.mjs` calls Groq with an explicit allowlist of published facts. `/api/guide/` keeps the key server-side. Questions are capped at 500 characters, with three completed history turns in browser memory. Visitor/model prose uses `textContent`; model-selected links are checked against the published allowlist. The dialog shows a real loading status, actionable errors and retry. Questions and recent context are sent to Groq, as disclosed beside the input. No app conversation persistence is added. The legacy `src/assistant.mjs` remains for existing content-contract tests and is not used to answer live chat.
 
 ### Admin forms, actions, and reading lists
 
@@ -280,7 +282,7 @@ Profile, Projects, Experiences, Credentials, Community, Gallery, Assets, and Rel
 - Don't invent internship duties, dates, detailed freelance scope, awards, or project outcomes.
 - Don't simulate playback or link missing destinations to fake URLs.
 - Don't describe a certificate document as independent issuer verification.
-- Don't present the local Portfolio guide as an external AI service or a source of unprovided facts.
+- Identify the guide as Groq-powered AI, and acknowledge missing facts rather than inventing them.
 
 ## Home technology and activity
 
