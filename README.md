@@ -48,6 +48,7 @@ The Vercel project's Git integration is disconnected: GitHub pushes do not deplo
 - [Owner API](docs/backend/API.md)
 - [Reference handoff checklist](docs/backend/REFERENCE-CHECKLIST.md)
 - [Domain terms](CONTEXT.md)
+- [Name-search (SEO/GEO) playbook](docs/seo/name-search-playbook.md)
 
 `src/content.mjs` is the initial seed fixture. Live edits are in Neon PostgreSQL, validated by `src/model.mjs`. The renderer/builder accept content snapshots. Public releases and the active pointer are stored under ignored `.local/`; the initial static fallback is `dist/`. Admin code is separate in `admin/` and backend code in `server/`. One server-managed owner uses a scrypt password hash and persisted hashed session tokens; the browser receives an encrypted HttpOnly SameSite Strict cookie. Database credentials remain server-only.
 

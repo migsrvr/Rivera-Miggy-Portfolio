@@ -106,7 +106,7 @@ test('every page carries parseable JSON-LD describing one Person',()=>{
     const person=nodes.find(node=>node['@type']==='Person');
     assert.ok(person,route.path+' describes a Person');
     assert.equal(person.name,'Miggy Rivera');
-    assert.equal(person.alternateName,'Miggy G. Rivera');
+    assert.deepEqual(person.alternateName,['Miggy G. Rivera','migsrvr']);
     assert.ok(person['@id'].startsWith(SITE),person['@id']+' is absolute');
     assert.deepEqual(person.sameAs,['https://github.com/migsrvr','https://www.linkedin.com/in/miggy-rivera-b20047296/']);
     const website=nodes.find(node=>node['@type']==='WebSite');

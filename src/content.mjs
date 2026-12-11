@@ -5,6 +5,8 @@ export const profile = {
   intro: 'I’m an Information Technology student at Jose Rizal University. Building software products, backend systems & AI integrations',
   current: 'Currently interning at Top Realty Corporation and serving as The Vice President External at AWS Student Builder Group - JRU.',
   email: 'rivera.dev.miggy@gmail.com', resume: '/assets/resume.pdf', github: 'https://github.com/migsrvr', linkedin: 'https://www.linkedin.com/in/miggy-rivera-b20047296/',
+  location: 'Metro Manila, Philippines', education: 'Jose Rizal University',
+  metaDescription: 'Miggy Rivera is a software developer and Jose Rizal University IT student in Metro Manila, Philippines, building web apps, backends, and AI tools.',
   photo: '/assets/stage-speaking.png', photoAlt: 'Miggy Rivera speaking into a microphone on stage at a general assembly.',
 };
 

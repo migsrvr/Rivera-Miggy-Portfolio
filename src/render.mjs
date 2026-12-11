@@ -4,6 +4,7 @@ const baselineContent=toContent(createSeedDraft());
 import {safeExternalUrl} from './media.mjs';
 import {githubUsername,stackFor,techLogo,techBadge} from './activity.mjs';
 import {calendarHtml} from './calendar.mjs';
+import {identitySentence,parseLocation,currentEmployers,currentAffiliations} from './identity.mjs';
 import {SITE_URL} from './site.mjs';
 
 export function escapeHtml(value=''){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -120,7 +121,7 @@ function searchPage(){
 
 function faqItems(){
   return [
-    {question:'Who is '+profile.name+'?',answer:[profile.intro,profile.current].filter(Boolean).join(' ')||profile.name+' is a software developer.'},
+    {question:'Who is '+profile.name+'?',answer:[identitySentence(profile),profile.intro,profile.current].filter(Boolean).join(' ')||profile.name+' is a software developer.'},
     {question:'What has '+profile.name+' built?',answer:deployed.length?deployed.length+' projects are listed, including '+deployed.slice(0,3).map(item=>item.title).join(', ')+'.':'Projects are listed on the projects page.'},
     {question:'Where has '+profile.name+' worked?',answer:experiences.length?experiences.map(item=>[item.role,item.organization].filter(Boolean).join(' at ')).join('; ')+'.':'Experience is listed on the experience page.'},
     {question:'How can I contact '+profile.name+'?',answer:profile.email?'Email '+profile.email+', or use the links page for GitHub and LinkedIn.':'Contact details are on the links page.'},
@@ -134,7 +135,9 @@ function faqSection(){
 
 function structuredData(path,route){
   const id=value=>absUrl(value),personId=id('/#person'),websiteId=id('/#website'),pageId=id(path+'#page');
-  const person={'@type':'Person','@id':personId,name:profile.name,alternateName:profile.fullName||profile.name,jobTitle:profile.role||undefined,description:profile.intro||undefined,url:id('/'),image:profile.photo?id(profile.photo):undefined,email:profile.email?'mailto:'+profile.email:undefined,sameAs:[profile.github,profile.linkedin].filter(Boolean),knowsAbout:stackFor(profile,deployed)};
+  const sameAs=[...new Set([profile.github,profile.linkedin,...(profile.profiles||[])].filter(Boolean))],username=githubUsername(profile.github),names=profile.name.trim().split(/\s+/);
+  const alternateName=[...new Set([profile.fullName,username].filter(value=>value&&value!==profile.name))],address=parseLocation(profile.location),employers=currentEmployers(experiences),affiliations=currentAffiliations(experiences);
+  const person={'@type':'Person','@id':personId,name:profile.name,alternateName:alternateName.length?alternateName:undefined,givenName:names.length>1?names[0]:undefined,familyName:names.length>1?names.at(-1):undefined,jobTitle:profile.role||undefined,description:identitySentence(profile)||profile.intro||undefined,url:id('/'),mainEntityOfPage:id('/'),image:profile.photo?{'@type':'ImageObject',url:id(profile.photo),caption:profile.photoAlt||undefined}:undefined,email:profile.email?'mailto:'+profile.email:undefined,homeLocation:address?{'@type':'Place',address}:undefined,alumniOf:profile.education?{'@type':'CollegeOrUniversity',name:profile.education}:undefined,worksFor:employers.length?employers:undefined,affiliation:affiliations.length?affiliations:undefined,sameAs,knowsAbout:stackFor(profile,deployed)};
   const website={'@type':'WebSite','@id':websiteId,name:profile.name,url:id('/'),inLanguage:'en',publisher:{'@id':personId}};
   const graph=[person,website],project=deployed.find(item=>'/projects/'+item.id+'/'===path);
   if(path==='/'||path==='/links/'){

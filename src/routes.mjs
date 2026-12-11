@@ -4,10 +4,11 @@ export function getRoutes(content){
   const name=content.profile?.name||'Portfolio';
   const projects=(content.deployed||content.projects||[]).filter(project=>project?.id).map(project=>({
     path:'/projects/'+project.id+'/',
-    title:project.title+' — '+name,
+    title:project.title+' by '+name,
     description:project.purpose||project.role||(project.title+' by '+name+'.'),
   }));
-  return [{path:'/',title:name+' — '+(content.profile?.role||'Portfolio'),description:content.profile?.intro||'Selected work and experience.'},...[
+  const profile=content.profile||{},home=name+' — '+(profile.role||'Portfolio')+(profile.role&&profile.location?' in '+profile.location:'');
+  return [{path:'/',title:home,description:profile.metaDescription||profile.intro||'Selected work and experience.'},...[
     ['/projects/','Projects','Live projects and code.'],['/experience/','Experience','Internships, independent work, and student leadership.'],['/credentials/','Credentials','Certifications, speaking, hackathons, and other recognition.'],
     ...(content.communityPages||[]).map(p=>[p.path,p.title,p.intro]),
   ].map(([path,title,description])=>({path,title:title+' — '+name,description})),

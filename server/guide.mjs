@@ -6,7 +6,7 @@ const badRequest=()=>new GuideError(400,'Ask a question of up to 500 characters.
 const pick=(item,keys)=>Object.fromEntries(keys.filter(key=>item?.[key]!==undefined).map(key=>[key,item[key]]));
 export function createGrounding(content={}){
   const facts={
-    profile:pick(content.profile,['name','fullName','role','intro','current','email','github','linkedin','resume']),
+    profile:pick(content.profile,['name','fullName','role','location','education','intro','current','email','github','linkedin','resume']),
     projects:(content.projects||content.deployed||[]).map(item=>pick(item,['id','title','purpose','role','contribution','tools','url','repositoryUrl','sample'])),
     experiences:(content.experiences||[]).map(item=>pick(item,['role','organization','description','startDate','endDate','employmentType','location','workMode','sample'])),
     credentials:(content.credentials||[]).map(item=>pick(item,['name','provider','date','url','sample'])),

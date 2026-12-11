@@ -1,6 +1,7 @@
 import {SITE_URL} from './site.mjs';
 import {formatExperiencePeriod,formatExperienceContext} from './experience.mjs';
 import {safeExternalUrl} from './media.mjs';
+import {identitySentence} from './identity.mjs';
 
 const ORIGIN=new URL(SITE_URL).origin;
 const clean=value=>String(value??'').replace(/\s+/g,' ').trim();
@@ -53,16 +54,20 @@ export function sitemapXml(routes,{lastmod=new Date()}={}){
 
 function profileLines(profile){
   const lines=[];
+  if(profile.location)lines.push('- Location: '+clean(profile.location));
+  if(profile.education)lines.push('- Education: '+clean(profile.education));
   if(profile.github)lines.push('- GitHub: '+profile.github);
   if(profile.linkedin)lines.push('- LinkedIn: '+profile.linkedin);
   if(profile.email)lines.push('- Email: '+profile.email);
+  for(const url of profile.profiles||[])if(url!==profile.github&&url!==profile.linkedin)lines.push('- Profile: '+url);
   lines.push('- Website: '+absoluteUrl('/'));
   return lines;
 }
 
 export function llmsTxt(content,routes){
   const {profile={},deployed=[],experiences=[],credentials=[],communityPages=[]}=content;
-  const lines=['# '+(profile.name||'Portfolio'),''];
+  const lines=['# '+(profile.name||'Portfolio'),''],identity=identitySentence(profile);
+  if(identity)lines.push(identity,'');
   if(profile.intro)lines.push(clean(profile.intro),'');
   if(profile.current)lines.push(clean(profile.current),'');
   lines.push(...profileLines(profile),'');
@@ -106,8 +111,8 @@ export function llmsTxt(content,routes){
 
 export function llmsFullTxt(content,routes){
   const {profile={},deployed=[],experiences=[],credentials=[],communityPages=[]}=content;
-  const lines=['# '+(profile.name||'Portfolio'),''];
-  if(profile.role)lines.push(clean(profile.role)+'.','');
+  const lines=['# '+(profile.name||'Portfolio'),''],identity=identitySentence(profile);
+  if(identity)lines.push(identity,'');else if(profile.role)lines.push(clean(profile.role)+'.','');
   if(profile.intro)lines.push(clean(profile.intro),'');
   if(profile.current)lines.push(clean(profile.current),'');
   lines.push('Canonical site: '+absoluteUrl('/'));
