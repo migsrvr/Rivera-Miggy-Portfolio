@@ -36,7 +36,16 @@ h2{font:400 36px/42px var(--display);letter-spacing:-.3px}
 .biography{margin-top:32px}
 .intro-text{max-width:650px;font-size:16px;line-height:28px}
 .current-practice{margin-top:16px;color:var(--muted)}
-.profile-links{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;margin-top:20px}
+.profile-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:520px;margin-top:20px}
+.profile-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);color:var(--white);font:500 13px/20px var(--body);white-space:nowrap;text-decoration:none;transition:border-color .16s,background .16s}
+.profile-link:hover{border-color:var(--muted);background:var(--diagram);text-decoration:none}
+.profile-link:focus-visible{outline:1px solid var(--white);outline-offset:3px}
+.profile-link-icon{display:inline-flex;flex:none}
+.profile-link-icon svg{display:block;width:16px;height:16px}
+.profile-link-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.profile-link .icon{opacity:.6}
+.link-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;margin-top:20px}
+.link-actions .text-link{margin-block:0}
 .home-section{margin-top:64px;padding-top:32px;border-top:1px solid var(--rule)}
 .tech-stack-list{list-style:none;display:flex;flex-wrap:wrap;gap:28px 32px;padding:0;margin-top:24px}
 .tech-stack-list li{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;min-width:64px;max-width:112px;text-align:center;font-size:12px;line-height:20px;overflow-wrap:anywhere}
@@ -86,6 +95,7 @@ h2{font:400 36px/42px var(--display);letter-spacing:-.3px}
 .row-provider{margin-top:2px;color:var(--muted);font-size:12px;line-height:20px;overflow-wrap:anywhere}
 .experience-description{margin-top:14px;color:var(--muted)}
 .credential-row{display:grid;grid-template-columns:44px minmax(0,1fr) 128px;column-gap:20px;align-items:center;padding-block:20px;border-bottom:1px solid var(--rule)}
+.compact-experience>li:last-child,.credential-preview>li:last-child{border-bottom:0;padding-bottom:0}
 .verification{display:flex;align-items:center;justify-content:flex-end;height:44px}
 .page-intro{margin-top:63px;margin-bottom:48px}
 .page-intro>p{margin-top:16px;font-size:16px;line-height:28px;color:var(--muted)}
@@ -178,11 +188,19 @@ dialog::backdrop{background:var(--background);opacity:.8}
 .navigation-dialog .ask-guide{margin-top:24px}
 .chat-launcher{position:fixed;right:24px;bottom:24px;z-index:6;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 18px;border:1px solid var(--rule);border-radius:8px;background:var(--back);box-shadow:0 8px 32px #0006;font:500 12px/20px var(--body);transition:background .16s,border-color .16s,transform .16s}
 .chat-launcher:hover{background:var(--sheet);border-color:var(--muted);transform:translateY(-2px)}
+@media(min-width:1025px){
+  .page-shell{padding-bottom:96px}
+}
+@media(min-width:1025px) and (max-width:1299px){
+  .chat-launcher{justify-content:center;width:48px;height:48px;padding:0;border-radius:50%}
+  .chat-launcher span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+}
 .chat-dialog{inset:auto 24px 24px auto;margin:0;width:440px;padding:0;border-radius:12px;background:var(--back);box-shadow:0 24px 80px #0009;overflow:hidden}
 .chat-dialog::backdrop{background:#000;opacity:.55}
 .chat-dialog[open]{display:flex;flex-direction:column;height:min(720px,calc(100dvh - 48px));max-height:calc(100dvh - 48px);animation:chat-reveal .18s ease-out}
 .chat-dialog .chat-heading{align-items:center;gap:12px;flex:none;padding:20px 22px;border-bottom:1px solid var(--rule)}
 .chat-identity{display:flex;align-items:center;gap:12px;min-width:0}
+.chat-identity>div{min-width:0}
 .chat-avatar{display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);font:400 19px/1 var(--display)}
 .chat-title{font:400 23px/28px var(--display);letter-spacing:-.2px}
 .chat-subtitle{margin-top:3px;color:var(--muted);font-size:11px;line-height:17px}
@@ -211,10 +229,10 @@ dialog::backdrop{background:var(--background);opacity:.8}
 .visitor-message .message-author{margin-bottom:3px}
 .guide-message{padding-right:6px}
 .chat-answer-links{display:flex;flex-wrap:wrap;align-items:flex-start;gap:7px;margin-top:13px}
-.chat-answer-links .text-link{max-width:100%;min-height:36px;padding:7px 10px;gap:8px;border:1px solid var(--rule);border-radius:5px;background:transparent;white-space:normal;font-size:11px;line-height:18px;transition:background .16s,border-color .16s}
+.chat-answer-links .text-link{max-width:100%;min-height:36px;margin-block:0;padding:7px 10px;gap:8px;border:1px solid var(--rule);border-radius:5px;background:transparent;white-space:normal;font-size:11px;line-height:18px;transition:background .16s,border-color .16s}
 .chat-answer-links .text-link:hover{border-color:var(--muted);background:var(--sheet);text-decoration:none}
 .chat-answer-links .icon{width:12px;height:12px;opacity:.7}
-.chat-message>[data-chat-retry]{margin-top:12px;padding:6px 10px;min-height:36px;border:1px solid var(--rule);border-radius:5px;background:var(--sheet);font-size:11px}
+.chat-message>[data-chat-retry]{margin:12px 0 0;padding:6px 10px;min-height:36px;border:1px solid var(--rule);border-radius:5px;background:var(--sheet);font-size:11px}
 .chat-footer{flex:none;padding:14px 18px 16px;border-top:1px solid var(--rule);background:var(--back)}
 .chat-status{display:flex;align-items:center;gap:8px;margin:0 4px 12px;color:var(--muted);font-size:11px;line-height:18px}
 .chat-status::before{content:'';display:block;width:10px;height:10px;flex:none;border:1px solid var(--rule);border-top-color:var(--white);border-radius:50%;animation:chat-spin .8s linear infinite}
@@ -311,9 +329,9 @@ dialog::backdrop{background:var(--background);opacity:.8}
   .biography{margin-top:18px}
   .intro-text{font-size:15px;line-height:25px}
   .current-practice{margin-top:10px;font-size:14px;line-height:23px}
-  .profile-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
-  .profile-links .text-link{justify-content:space-between;width:100%;min-height:42px;margin-block:0;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);font-size:13px}
-  .profile-links .text-link:hover{background:var(--diagram);text-decoration:none}
+  .profile-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:none;margin-top:16px}
+  .profile-link{gap:6px;padding:8px;font-size:12px}
+  .profile-link .icon{display:none}
   .home-section,.selected-work{margin-top:40px;padding-top:24px}
   .section-heading{gap:12px}
   .section-heading h2{min-width:0;font-size:28px;line-height:34px}
@@ -349,7 +367,7 @@ dialog::backdrop{background:var(--background);opacity:.8}
   .project-callout{padding:16px}
   .project-pager{grid-template-columns:1fr;gap:10px;margin-top:40px;padding-top:24px}
   .pager-next{text-align:left;align-items:flex-start}
-  .chat-dialog{inset:auto 0 0 0;margin:0;width:100%;padding:0;border:0;border-top:1px solid var(--rule);border-radius:16px 16px 0 0}
+  .chat-dialog{inset:auto 0 0 0;margin:0;width:100%;max-width:none;padding:0;border:0;border-top:1px solid var(--rule);border-radius:16px 16px 0 0}
   .chat-dialog[open]{height:min(680px,88dvh);max-height:88dvh}
   .chat-dialog::before{content:'';display:block;width:36px;height:4px;margin:10px auto 0;border-radius:2px;background:var(--rule);flex:none}
   .chat-dialog .chat-heading{padding:14px 18px}
@@ -362,7 +380,8 @@ dialog::backdrop{background:var(--background);opacity:.8}
 @media(max-width:360px){
   h1{font-size:32px;line-height:36px}
   .section-heading h2{font-size:24px;line-height:30px}
-  .profile-links,.folio-links{grid-template-columns:1fr}
+  .folio-links{grid-template-columns:1fr}
+  .profile-link-icon svg{width:14px;height:14px}
   .mobile-dock a,.mobile-dock button{font-size:10px}
   .chat-dialog .chat-heading{padding:14px 16px}
   .chat-messages{padding:18px 16px}
